@@ -62,6 +62,13 @@ func sanitizeResponseHeaders(headers http.Header) {
 	headers.Del("Set-Cookie2")
 	headers.Del("Clear-Site-Data")
 	headers.Del("Alt-Svc")
+
+	// CORS is answered by the proxy itself; upstream values would duplicate it and browsers reject that
+	for name := range headers {
+		if strings.HasPrefix(http.CanonicalHeaderKey(name), "Access-Control-") {
+			headers.Del(name)
+		}
+	}
 }
 
 // Hop-by-hop headers must not be forwarded by proxies.

@@ -74,3 +74,20 @@ func TestNewUsesSSRFSafeTransportWithoutProxy(t *testing.T) {
 		t.Fatal("default transport Proxy is non-nil, want proxy resolution disabled")
 	}
 }
+
+func TestSanitizeResponseHeadersDropsUpstreamCORS(t *testing.T) {
+	t.Parallel()
+
+	headers := http.Header{}
+	headers.Set("Access-Control-Allow-Origin", "*")
+	headers.Set("access-control-allow-credentials", "true")
+	headers.Set("Content-Type", "text/calendar")
+
+	sanitizeResponseHeaders(headers)
+
+	for name := range headers {
+		if name != "Content-Type" {
+			t.Fatalf("header %q was forwarded, want only Content-Type", name)
+		}
+	}
+}
