@@ -127,3 +127,24 @@ func TestNewNormalizesAllowedHosts(t *testing.T) {
 		t.Fatal("normalized allowed host did not match mixed-case destination")
 	}
 }
+
+func TestTargetURLKeepsEscapedCharacters(t *testing.T) {
+	t.Parallel()
+
+	const target = "https://calendar.google.com/calendar/ical/cs.czech%23holiday%40group.v.calendar.google.com/public/basic.ics"
+	requestURL, err := url.Parse("https://proxy.example/" + target)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	destination := targetURL(requestURL)
+	if destination == nil {
+		t.Fatal("targetURL() = nil, want destination")
+	}
+	if got := destination.String(); got != target {
+		t.Fatalf("targetURL() = %q, want %q", got, target)
+	}
+	if !isAllowedPath(destination) {
+		t.Fatal("isAllowedPath() = false, want true for the .ics path")
+	}
+}

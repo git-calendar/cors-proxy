@@ -7,7 +7,8 @@ import (
 
 // targetURL extracts the destination URL from the incoming request path.
 func targetURL(requestURL *url.URL) *url.URL {
-	target := strings.TrimPrefix(requestURL.Path, "/")
+	// the escaped form keeps encoded characters of the target, e.g. %23 must not become a # fragment
+	target := strings.TrimPrefix(requestURL.EscapedPath(), "/")
 
 	destinationURL, err := url.Parse(target)
 	if err != nil || destinationURL.Scheme == "" || destinationURL.Host == "" {
